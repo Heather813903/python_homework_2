@@ -29,4 +29,9 @@ with sqlite3.connect("../db/school.db") as conn:
     conn.commit()
     print("Sample data inserted successfully.")
 
+    cursor.execute("SELECT * FROM Students WHERE name = 'Jasmine'")
+    result = cursor.fetchall()
+    for row in result:
+        print(row)
+        
 conn.close()
