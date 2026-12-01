@@ -145,6 +145,37 @@ try:
 
         conn.commit()
 
+                # Retrieve all subscribers
+        print("\nAll subscribers:")
+        cursor.execute("SELECT * FROM subscribers")
+        results = cursor.fetchall()
+
+        for row in results:
+            print(row)
+
+        # Retrieve all magazines sorted by name
+        print("\nMagazines sorted by name:")
+        cursor.execute("SELECT * FROM magazines ORDER BY name")
+        results = cursor.fetchall()
+
+        for row in results:
+            print(row)
+
+        # Retrieve magazines for a particular publisher
+        print("\nMagazines published by Hearst:")
+        cursor.execute("""
+            SELECT magazines.name
+            FROM magazines
+            JOIN publishers
+            ON magazines.publisher_id = publishers.publisher_id
+            WHERE publishers.name = ?
+        """, ("Hearst",))
+
+        results = cursor.fetchall()
+
+        for row in results:
+            print(row)
+
     conn.close()
 
 except sqlite3.Error as e:
