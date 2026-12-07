@@ -44,6 +44,74 @@ try:
     for row in results:
         print(row)
 
+            # Task 3: An Insert Transaction Based on Data
+
+    # Retrieve the customer ID
+    cursor.execute("""
+        SELECT customer_id
+        FROM customers
+        WHERE customer_name = ?;
+    """, ("Perez and Sons",))
+
+    customer_id = cursor.fetchone()[0]
+
+    # Retrieve the five least expensive products
+    cursor.execute("""
+        SELECT product_id
+        FROM products
+        ORDER BY price
+        LIMIT 5;
+    """)
+
+    products = cursor.fetchall()
+
+    # Retrieve the employee ID
+    cursor.execute("""
+        SELECT employee_id
+        FROM employees
+        WHERE first_name = ? AND last_name = ?;
+    """, ("Miranda", "Harris"))
+
+    employee_id = cursor.fetchone()[0]
+
+    # Create the order and line items in one transaction
+    try:
+        cursor.execute("""
+            INSERT INTO orders (customer_id, employee_id, date)
+            VALUES (?, ?, date('now'))
+            RETURNING order_id;
+        """, (customer_id, employee_id))
+
+        order_id = cursor.fetchone()[0]
+
+        for product in products:
+            cursor.execute("""
+                INSERT INTO line_items (order_id, product_id, quantity)
+                VALUES (?, ?, ?);
+            """, (order_id, product[0], 10))
+
+        conn.commit()
+
+    except Exception as e:
+        conn.rollback()
+        print("Error:", e)
+        raise
+
+    # Display the new order's line items
+    cursor.execute("""
+        SELECT line_items.line_item_id,
+               line_items.quantity,
+               products.product_name
+        FROM line_items
+        JOIN products ON line_items.product_id = products.product_id
+        WHERE line_items.order_id = ?;
+    """, (order_id,))
+
+    results = cursor.fetchall()
+
+    for row in results:
+        print(row)
+
     conn.close()
 
 except sqlite3.Error as e:
