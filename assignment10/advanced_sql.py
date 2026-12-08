@@ -112,6 +112,22 @@ try:
     for row in results:
         print(row)
 
+            # Task 4: Aggregation with HAVING
+    query = """
+    SELECT employees.employee_id, employees.first_name,
+           employees.last_name, COUNT(orders.order_id) AS order_count
+    FROM employees
+    JOIN orders ON employees.employee_id = orders.employee_id
+    GROUP BY employees.employee_id
+    HAVING COUNT(orders.order_id) > 5;
+    """
+
+    cursor.execute(query)
+    results = cursor.fetchall()
+
+    for row in results:
+        print(row)
+
     conn.close()
 
 except sqlite3.Error as e:
